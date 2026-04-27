@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foreign Key Constraints — Finals Task 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface2: #f0ede6;
+      --border: #ddd9d0;
+      --border2: #c8c4bb;
+      --text: #1a1916;
+      --text2: #5a574f;
+      --text3: #908d85;
+      --green-bg: #e8f5e2;
+      --green-border: #7ec87e;
+      --green-text: #2a6b2a;
+      --red-bg: #fdeaea;
+      --red-border: #e88080;
+      --red-text: #8b2222;
+      --accent: #2d5be3;
+      --accent-bg: #eef2fd;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* Header */
+    .header {
+      background: var(--text);
+      color: #f5f3ee;
+      padding: 2.5rem 3rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      border: 40px solid rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: 40%;
+      width: 120px; height: 120px;
+      border: 25px solid rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .header-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245,243,238,0.5);
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 36px;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+    .header h1 em {
+      font-style: italic;
+      color: rgba(245,243,238,0.6);
+    }
+    .header-meta {
+      font-size: 13px;
+      color: rgba(245,243,238,0.45);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-top: 12px;
+    }
+
+    /* Main layout */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+
+    /* Section label */
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+
+    /* iframe card */
+    .iframe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .iframe-card-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .iframe-card-head span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--text2);
+    }
+    .dot-row { display: flex; gap: 6px; }
+    .dot-r { width: 11px; height: 11px; border-radius: 50%; background: #f08080; }
+    .dot-y { width: 11px; height: 11px; border-radius: 50%; background: #f0c040; }
+    .dot-g { width: 11px; height: 11px; border-radius: 50%; background: #70c870; }
+    iframe {
+      display: block;
+      width: 100%;
+      border: none;
+    }
+
+    /* Results table card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .table-card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .table-card-head h2 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 20px;
+      font-weight: 400;
+    }
+    .count-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      background: var(--border);
+      color: var(--text2);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: #faf9f6; }
+    tbody tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+    td {
+      padding: 13px 20px;
+      font-size: 14px;
+      vertical-align: top;
+      line-height: 1.6;
+    }
+    td:first-child {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text3);
+      white-space: nowrap;
+      width: 56px;
+    }
+    td:nth-child(2) { width: 110px; }
+    td code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    /* Row accents */
+    .row-success td:first-child { border-left: 3px solid var(--green-border); }
+    .row-fail    td:first-child { border-left: 3px solid var(--red-border); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: 'IBM Plex Mono', monospace;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .badge-success {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+    .badge-fail {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .badge-success .badge-dot { background: var(--green-text); }
+    .badge-fail    .badge-dot { background: var(--red-text); }
+
+    /* Observation box */
+    .obs-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .obs-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--accent-bg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .obs-head-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .obs-head-step {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      background: rgba(45,91,227,0.1);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .obs-body {
+      padding: 18px 20px;
+    }
+    .obs-body p {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text2);
+    }
+    .obs-body p + p { margin-top: 10px; }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text2);
+    }
+    .legend-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+
+    @media (max-width: 600px) {
+      .header { padding: 1.5rem; }
+      .header h1 { font-size: 26px; }
+      .container { padding: 1.5rem 1rem 3rem; }
+      td { padding: 10px 12px; }
+      thead th { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-tag">Database Management · SQL Lab</div>
+    <h1>Foreign Key <em>Constraints</em></h1>
+    <div class="header-meta">Finals_Task2 &nbsp;/&nbsp; Referential Integrity Exercises</div>
+  </div>
+
+  <div class="container">
+
+    <!-- Drive Preview -->
+    <div class="section-label">Lab Document</div>
+    <div class="iframe-card">
+      <div class="iframe-card-head">
+        <div class="dot-row"><div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div></div>
+        <span>Finals_Task2.pdf — Google Drive Preview</span>
+      </div>
+      <iframe
+        src="https://drive.google.com/file/d/12NeQk1OETkAI2J8Zm9UvjQkJFoGtrvka/preview"
+        height="600"
+        allow="autoplay">
+      </iframe>
+    </div>
+
+    <!-- Results Table -->
+    <div class="section-label" style="margin-top: 2rem;">Step-by-Step Results</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background: var(--green-border);"></div> Successful operation</div>
+      <div class="legend-item"><div class="legend-dot" style="background: var(--red-border);"></div> Failed / blocked by FK</div>
+    </div>
+    <div class="table-card">
+      <div class="table-card-head">
+        <h2>Query Results Summary</h2>
+        <span class="count-pill">10 steps</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Step</th>
+            <th>Result</th>
+            <th>Explanation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-success">
+            <td>2</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Success</span></td>
+            <td>No FK constraint on BNO yet — record inserts successfully even though branch 300 does not exist.</td>
+          </tr>
+          <tr class="row-success">
+            <td>3</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Success</span></td>
+            <td>No FK constraints at this point — record is deleted without error.</td>
+          </tr>
+          <tr class="row-fail">
+            <td>5</td>
+            <td><span class="badge badge-fail"><span class="badge-dot"></span>Fails</span></td>
+            <td>Branch 300 does not exist in BRANCH. The FK constraint rejects the insert.</td>
+          </tr>
+          <tr class="row-fail">
+            <td>6</td>
+            <td><span class="badge badge-fail"><span class="badge-dot"></span>Fails</span></td>
+            <td>Branch 300 does not exist. FK constraint blocks this operation.</td>
+          </tr>
+          <tr class="row-success">
+            <td>7</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Success</span></td>
+            <td>No FK constraints on BRANCH itself — the record inserts freely.</td>
+          </tr>
+          <tr class="row-success">
+            <td>8</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Success</span></td>
+            <td>Branch 300 (Tagum) now exists — FK is satisfied and the insert proceeds.</td>
+          </tr>
+          <tr class="row-success">
+            <td>9</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Success</span></td>
+            <td>FK set to <code>ON DELETE CASCADE</code>. Branch 100 is deleted and all staff rows with BNO = 100 are automatically removed.</td>
+          </tr>
+          <tr class="row-success">
+            <td>10</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Cascade</span></td>
+            <td>Peter (SNO = 1, BNO = 100) is auto-deleted. Only John (BNO = 200) and Jean (BNO = 300) remain.</td>
+          </tr>
+          <tr class="row-fail">
+            <td>13</td>
+            <td><span class="badge badge-fail"><span class="badge-dot"></span>Fails</span></td>
+            <td>Cannot delete — staff records still reference this branch. FK constraint prevents the deletion.</td>
+          </tr>
+          <tr class="row-success">
+            <td>14</td>
+            <td><span class="badge badge-success"><span class="badge-dot"></span>Success</span></td>
+            <td>FK set to <code>ON UPDATE CASCADE</code>. BNO updates from 100 → 500 in BRANCH; all staff rows with BNO = 100 automatically update to BNO = 500.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Observation -->
+    <div class="section-label">Observation</div>
+    <div class="obs-card">
+      <div class="obs-head">
+        <span class="obs-head-label">Key Takeaway</span>
+        <span class="obs-head-step">Step 15</span>
+      </div>
+      <div class="obs-body">
+        <p>
+          Because <code>ON UPDATE CASCADE</code> is active, updating branch number 100 → 500 in the BRANCH table automatically propagated the change to every matching staff row. Referential integrity is maintained without any manual update to the child table (STAFF).
+        </p>
+        <p>
+          This demonstrates how <code>ON UPDATE CASCADE</code> propagates parent changes down to child rows, keeping the relationship consistent. The same principle applies to <code>ON DELETE CASCADE</code> — deleting a parent row removes all dependent child rows automatically, as seen in Steps 9 and 10.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
